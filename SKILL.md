@@ -23,6 +23,7 @@ description: "规划和验收 EPLAN 电气工程。适用于工业自动化 A4 �
 | 收集和预检工程资料 | [R01 输入表](references/02-excel-intake-schema.md) | 正式记录、跨表引用闭合、原厂资料与采购型号 |
 | 精确查号、选宏、增量入库 | [Data Portal 与部件库](references/03-dataportal-sync.md) | 精确型号与变体、真 2D、库和资源校验、备份 |
 | 原生出图、审图和交付 | [原生工程与验收](references/04-native-workflow-and-qa.md) · [API 实战手册](references/05-eplan-api-playbook.md) | 宿主能力、代表回路、独立 API 回读和 PDF 视觉验收 |
+| 可选：本机 EPLAN MCP 实时协同 | [EPLAN MCP 协同桥接](references/07-eplan-mcp-bridge.md) | 隔离副本（`scratch`）、在线 C# 脚本与中断点/走廊只读审计 |
 
 ## GitHub Star
 

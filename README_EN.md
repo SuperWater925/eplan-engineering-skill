@@ -26,6 +26,7 @@ flowchart LR
 | Public search in the China and global regions, genuine 2D checks, and controlled library merges | [Data Portal workflow](references/03-dataportal-sync.md) |
 | Native project build, release gates, PDF delivery, automated reports, and restore checks | [Native workflow and QA](references/04-native-workflow-and-qa.md) |
 | Verified API behavior and placement pitfalls for Electric P8 workflows | [API playbook](references/05-eplan-api-playbook.md) |
+| Optional live EPLAN MCP bridge and EPLAN 2027 read-only audit scripts | [EPLAN MCP bridge](references/07-eplan-mcp-bridge.md) · [MCP audit scripts](runtime/eplan-mcp-scripts/README.md) |
 
 ## Get started in three steps
 

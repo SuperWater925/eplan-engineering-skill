@@ -138,3 +138,10 @@ python scripts/inspect_release.py --release-dir "<发布目录>" --manifest "<�
 评估的部件功能覆盖配置库查询、XML 导入与项目同步。其导入计划按料号分类，回读数量与料号存在性，XML 导入可能在失败前部分写入。精确变体、Data Portal 登录会话的完整资源下载、宏图依赖、备份试还原和全库回读仍由[部件库同步流程](03-dataportal-sync.md)控制。[导入实现](https://github.com/asckye/eplan-mcp/blob/038aba3755ddffe68e5d3ea40761b2cf7afea38e/src/EplanMcp.Bridge.Core/Operations/PartImportExecuteOperation.cs)
 
 所审版本把 2026 标为 Verified、2027 标为 Expected。通用 `eplan_api_try` 在 v0.6.0 与所审 main 快照都有 `major != 2026` 门槛，专用工具另有实现。main 的图框比例和列边界支持与发布包不同，`GenerateSchematic` 对既有表达的保留应单测。先在目标 2027 实例的授权副本验证只读、母版宏放置、PLC 集中点与现场急停、跨柜动力中断点、报表、保存重开及失败恢复，再引入通过的接口。[版本代码](https://github.com/asckye/eplan-mcp/blob/038aba3755ddffe68e5d3ea40761b2cf7afea38e/src/EplanMcp.Host/Bridge/EplanVersions.cs) [通用 API 门槛](https://github.com/asckye/eplan-mcp/blob/v0.6.0/src/EplanMcp.Bridge.Core/Operations/ApiTryPlanOperation.cs) [v0.6.0 发布说明](https://github.com/asckye/eplan-mcp/releases/tag/v0.6.0)
+
+## 可选协同：Canary-ECAD/eplan-mcp 与 EPLAN 2027 桥接
+
+若本地运行中的 EPLAN Electric P8 2026/2027 实例需要交互式隔离试画或在线执行 Roslyn C# 脚本，可在不改动本仓库内置 `runtime/eplan-api-kit` 流水线的前提下，选配基于 MIT 项目 [Canary-ECAD/eplan-mcp](https://github.com/Canary-ECAD/eplan-mcp) 并针对 EPLAN 2027.0.3 做过性能优化与沙箱加固的 [chen888100-cmd/EPLAN-MCP-Skill-v2027](https://github.com/chen888100-cmd/EPLAN-MCP-Skill-v2027) 分支。
+
+- 五阶段协同分工、沙箱/事务回滚边界及实测基线见 [EPLAN MCP 协同桥接](07-eplan-mcp-bridge.md)。
+- 配套的两支 EPLAN 2027 纯只读审计脚本（中断点成对闭环与页边裁切审计、单次走廊图元抓取）见 [MCP 只读脚本](../runtime/eplan-mcp-scripts/README.md)。

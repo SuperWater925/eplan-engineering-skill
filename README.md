@@ -25,6 +25,7 @@ flowchart LR
 | 15 表 R01 输入、一致性检查及正式记录门禁 | [Excel 输入规范](references/02-excel-intake-schema.md) |
 | 中国区和国际区精确查号、真 2D 证据、库合并与恢复约定 | [Data Portal 工作流](references/03-dataportal-sync.md) |
 | 原生工程、设计审图、自动报表、备份恢复与验收 | [原生验收](references/04-native-workflow-and-qa.md) · [API 实战手册](references/05-eplan-api-playbook.md) |
+| 可选本机 EPLAN MCP 实时协同与 EPLAN 2027 只读审计脚本 | [EPLAN MCP 协同桥接](references/07-eplan-mcp-bridge.md) · [MCP 只读脚本](runtime/eplan-mcp-scripts/README.md) |
 
 ## 三步开箱即用
 
