@@ -7,6 +7,14 @@ python "$skillRoot/scripts/preflight_env.py" --eplan-version auto
 python "$skillRoot/scripts/inspect_intake.py" --workbook engineering-intake.xlsx --strict
 ~~~
 
+## 每次使用时检查更新
+
+从当前客户端实际加载的技能目录运行 [check_skill_update.py](../scripts/check_skill_update.py)。检查器只读查询官方 GitHub 仓库默认分支，并与本地 Git 提交或安装时记录的 `config/skill-source.json` 比较。两次发布之间的提交也会被发现。
+
+- `update_available` 时，依据 `commits` 和 `compare_url` 用中文概述从本地提交到目标提交的变化，给出两个短提交号。若标题含糊或返回的标题少于 `ahead_by`，查看这两个提交之间的 `CHANGELOG.md` 或文件差异后再概述。请用户选择「现在更新」或「继续使用当前版」。等待答复期间保留当前安装。
+- 选择「现在更新」后，只更新当前使用的技能到刚说明的确切提交。Git 工作副本先检查本地改动，再快进到目标。安装副本从该提交的独立源码目录按下节部署到当前客户端。先在暂存副本合并需要保留的本地定制（包括本检查流程），遇到内容冲突时列明文件，请用户决定。完成后回读提交、确认入口可用，再继续原任务。选择「继续使用当前版」则立即用当前版本继续，下次调用重新检查。
+- `up_to_date` 时直接继续。`local_ahead` 或 `diverged` 时简述版本关系，保留当前版本继续。`baseline_unknown` 或 `unavailable` 时说明本次无法确认以及原因，继续原任务，下次调用重新检查。
+
 ## 三端安装与本机配置
 
 将同一份经过审核的发布文件解压或克隆到新电脑，在技能源目录的 PowerShell 里运行 [install-skill.ps1](../install-skill.ps1)。`-RunSetup` 需要 Python 3.10+，用于生成本机配置、探测 EPLAN 2025/2026/2027 并在匹配时准备 CLI 和 Python 依赖。静态探测使用本机注册表及安装目录。未找到匹配的 Platform 和产品时，仍安装技能并保留可用的默认 R05 配置，摘要中的 `setupStatus` 为 `skipped-no-matching-eplan`。

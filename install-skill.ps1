@@ -154,6 +154,36 @@ function Test-InstalledSkill([string]$Directory) {
         ((Get-Content -LiteralPath $metadata -Raw -Encoding UTF8) -match '(?m)^name:[ \t]*eplan-engineering[ \t]*\r?$')
 }
 
+function Get-SkillSourceReceipt {
+    $repository = 'SuperWater925/eplan-engineering-skill'
+    try {
+        if (Test-Path -LiteralPath (Join-Path $source '.git')) {
+            # Pin the gitdir so an unrelated parent repository cannot supply the revision.
+            $git = (Get-Command git -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+            $origin = & $git -C $source --git-dir=.git config --local --get remote.origin.url 2>$null
+            if ($LASTEXITCODE -ne 0 -or
+                $origin -notmatch '^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)SuperWater925/eplan-engineering-skill(?:\.git)?/?$') {
+                return
+            }
+            $commit = & $git -C $source --git-dir=.git rev-parse --verify 'HEAD^{commit}' 2>$null
+            if ($LASTEXITCODE -ne 0) { return }
+        } else {
+            # git archive expands the placeholder; a plain unversioned copy can omit it.
+            $receiptPath = Join-Path $source 'config/skill-source.json'
+            if (-not (Test-Path -LiteralPath $receiptPath -PathType Leaf)) { return }
+            $receipt = Get-Content -Raw -LiteralPath $receiptPath -Encoding UTF8 | ConvertFrom-Json
+            if ($receipt.repository -ne $repository) { return }
+            $commit = $receipt.commit
+        }
+        if ($commit -is [string] -and $commit -match '\A[0-9a-f]{40}\z') {
+            return [ordered]@{ repository = $repository; commit = $commit.ToLowerInvariant() }
+        }
+    } catch {
+        # Source identification is optional. An unknown baseline must not block installation.
+        return
+    }
+}
+
 function Test-WindowsAppsPythonStub([string]$ExecutablePath) {
     return $ExecutablePath -match '(?i)[\\/]Microsoft[\\/]WindowsApps[\\/]python[^\\/]*\.exe$'
 }
@@ -308,6 +338,11 @@ if (-not $DryRun) {
                         [void][IO.Directory]::CreateDirectory((Join-Path $staged 'config'))
                         $example = 'config/eplan-skill.config.example.json'
                         Copy-DeliveryEntry (Get-Item -LiteralPath (Join-Path $source $example)) (Join-Path $staged $example)
+                        $sourceReceipt = Get-SkillSourceReceipt
+                        if ($sourceReceipt) {
+                            [IO.File]::WriteAllText((Join-Path $staged 'config/skill-source.json'),
+                                ($sourceReceipt | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
+                        }
                         if (-not (Test-InstalledSkill $staged)) { throw 'Source is missing valid SKILL.md metadata.' }
                         if (Test-Path -LiteralPath $entry.configPath -PathType Leaf) {
                             $localFile = Get-Item -LiteralPath $entry.configPath -Force

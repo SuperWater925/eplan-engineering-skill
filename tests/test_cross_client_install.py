@@ -12,6 +12,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+import zipfile
 
 from scripts import init_local_config, preflight_env
 
@@ -178,6 +179,56 @@ class InstallerTests(unittest.TestCase):
                                 capture_output=True, encoding="utf-8", errors="replace", timeout=45)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return json.loads(result.stdout)
+
+    @unittest.skipUnless(shutil.which("git"), "Git is required to build installer source fixtures")
+    def test_upstream_revision_from_checkout_and_archive_only(self):
+        repository = "SuperWater925/eplan-engineering-skill"
+        provenance = Path("config/skill-source.json")
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            checkout = root / "checkout"
+            (checkout / "config").mkdir(parents=True)
+            for name in ("install-skill.ps1", ".gitattributes"):
+                shutil.copyfile(ROOT / name, checkout / name)
+            (checkout / provenance).write_text(json.dumps({"repository": repository, "commit": "$Format:%H$"}),
+                                               encoding="utf-8")
+            (checkout / "SKILL.md").write_text("name: eplan-engineering\n", encoding="utf-8")
+            (checkout / "config/eplan-skill.config.example.json").write_text("{}", encoding="utf-8")
+
+            def git(*args):
+                return subprocess.check_output(["git", "-C", str(checkout), *args], encoding="utf-8").strip()
+
+            git("init", "--quiet")
+            git("remote", "add", "origin", f"https://github.com/{repository}.git")
+            git("add", ".")
+            git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", "-c",
+                "commit.gpgsign=false", "-c", "core.hooksPath=disabled-hooks", "commit", "-qm", "fixture")
+            expected = {"repository": repository, "commit": git("rev-parse", "HEAD")}
+            target = root / "skills" / SKILL_NAME
+            options = ("-Clients", "codex", "-TargetDir", target, "-BackupRoot", root / "backups", "-Force")
+
+            def install(source):
+                self.run_installer(*options, script=source / "install-skill.ps1")
+
+            install(checkout)
+            self.assertEqual(json.loads((target / provenance).read_text(encoding="utf-8")), expected)
+
+            archive = root / "export.zip"
+            git("archive", "--format=zip", "-o", str(archive), "HEAD")
+            extracted = checkout / "source-without-git"
+            with zipfile.ZipFile(archive) as package:
+                package.extractall(extracted)
+            install(extracted)
+            self.assertEqual(json.loads((target / provenance).read_text(encoding="utf-8")), expected)
+
+            (extracted / provenance).unlink()
+            install(extracted)
+            self.assertFalse((target / provenance).exists(), "Unversioned sources must not inherit parent or prior SHA")
+
+            git("remote", "set-url", "origin", "https://github.com/example/fork.git")
+            (checkout / provenance).write_text(json.dumps(expected), encoding="utf-8")
+            install(checkout)
+            self.assertFalse((target / provenance).exists(), "A foreign checkout overrides any stale source receipt")
 
     def test_dry_run_resolves_clients_and_custom_destination(self):
         with TemporaryDirectory() as temporary:

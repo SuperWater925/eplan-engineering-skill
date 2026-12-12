@@ -5,6 +5,8 @@ description: "规划和验收 EPLAN 电气工程。适用于工业自动化 A4 �
 
 # EPLAN 工程工作流
 
+每次使用本技能，先从技能目录运行 `python -B scripts/check_skill_update.py`，只读检查 GitHub 仓库。有新提交时，用中文说明从当前版到新版的变化，请用户选择「现在更新」或「继续使用当前版」，等答复后执行。已是最新则直接继续。检查失败时说明原因，沿用当前版。[更新步骤](references/06-config-and-sync.md#每次使用时检查更新)
+
 ## 默认制图规则告知协议
 
 开始规划、出图、审图或生成工程前，先查用户提供的企业规范、母版（`.zw1`、`.zw9`、`.fn1`）及项目的 `project-standard-overrides.json`。按以下口径告知用户后开始执行。

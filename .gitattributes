@@ -2,5 +2,6 @@
 *.ps1 text eol=crlf
 *.dll binary
 *.exe binary
+config/skill-source.json export-subst
 templates/frames/STANDARD_IEC_A4_LANDSCAPE.fn1 -text diff
 templates/forms/STANDARD_PANEL_4COL.f18 -text diff
